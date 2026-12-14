@@ -175,7 +175,7 @@ namespace igCauldron3
 			if(ImGui.TreeNode(id, meta._name))
 			{	
                 ImGui.SameLine();
-                ImGui.Text(getOriginalObjectIndex(obj).ToString());
+                ImGui.Text(GetOriginalObjectIndex(obj).ToString());
 
                 ImGui.SameLine();
 				ImGui.Text(GetObjectName(obj));
@@ -189,9 +189,19 @@ namespace igCauldron3
 				{
 					_overrides[overrideIndex].Draw2(this, id, obj, meta);
 				}
-				ImGui.TreePop();
+               
+                ImGui.TreePop();
 			}
-		}
+            if (ImGui.BeginPopupContextItem(id))
+            {
+                if (ImGui.Selectable("Copy Reference"))
+                {
+					Window._instance._frames.Add(new CopyObjectFrame(Window._instance, (handle) => CopyObject(obj,handle), GetObjectName(obj)));
+                }
+
+                ImGui.EndPopup();
+            }
+        }
 
 
 		/// <summary>
@@ -217,16 +227,25 @@ namespace igCauldron3
 			igNameList? igNames = _dirs[_dirIndex]._nameList;
 			if (igNames == null) return null;
             igName[] names = igNames.GetData().GetData().Cast<igName>().ToArray();
-			int index = getOriginalObjectIndex(obj);
+			int index = GetOriginalObjectIndex(obj);
 			if(index == -1) return null;
 
             return ((igName)names.GetValue(index))._string;
         }
-		private int getOriginalObjectIndex(igObject obj)
+		private int GetOriginalObjectIndex(igObject obj)
 		{
             igObject[] data = _dirs[_dirIndex]._objectList.GetData().GetData().Cast<igObject>().ToArray();
             int originalObjectIndex = Array.FindIndex(data, o => obj.Equals(o));
 			return originalObjectIndex;
         }
-	}
+
+		private void CopyObject(igObject obj, string nameToGive)
+		{
+            igName name = new igName();
+            name._string = nameToGive;
+			if(_dirs[_dirIndex]._nameList != null) _dirs[_dirIndex]._nameList.Append(name);
+            _dirs[_dirIndex]._objectList.Append(obj);
+
+        }
+    }
 }
