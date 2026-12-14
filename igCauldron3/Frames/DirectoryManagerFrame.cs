@@ -124,8 +124,10 @@ namespace igCauldron3
 					string name;
 					if(dir._useNameList) name = dir._nameList![i]._string;
 					else                        name = $"Object {i}";
+                    ImGui.Text(i.ToString());
+                    ImGui.SameLine();
 
-					ImGui.Text(name);
+                    ImGui.Text(name);
 					ImGui.SameLine();
 					RenderObject(i + name, dir._objectList[i]);
 				}
@@ -171,8 +173,14 @@ namespace igCauldron3
 
 			igMetaObject meta = obj.GetMeta();
 			if(ImGui.TreeNode(id, meta._name))
-			{
-				int overrideIndex = _overrides.FindIndex(x => meta._vTablePointer!.IsAssignableTo(x._t));
+			{	
+                ImGui.SameLine();
+                ImGui.Text(getOriginalObjectIndex(obj).ToString());
+
+                ImGui.SameLine();
+				ImGui.Text(GetObjectName(obj));
+
+                int overrideIndex = _overrides.FindIndex(x => meta._vTablePointer!.IsAssignableTo(x._t));
 				if(overrideIndex < 0)
 				{
 					RenderObjectFields(id, obj, meta);
@@ -203,5 +211,22 @@ namespace igCauldron3
 				FieldRenderer.RenderField(id, meta._metaFields[i]._fieldName!, raw, meta._metaFields[i], (value) => fi.SetValue(obj, value));
 			}
 		}
+
+		private string? GetObjectName(igObject obj)
+		{
+			igNameList? igNames = _dirs[_dirIndex]._nameList;
+			if (igNames == null) return null;
+            igName[] names = igNames.GetData().GetData().Cast<igName>().ToArray();
+			int index = getOriginalObjectIndex(obj);
+			if(index == -1) return null;
+
+            return ((igName)names.GetValue(index))._string;
+        }
+		private int getOriginalObjectIndex(igObject obj)
+		{
+            igObject[] data = _dirs[_dirIndex]._objectList.GetData().GetData().Cast<igObject>().ToArray();
+            int originalObjectIndex = Array.FindIndex(data, o => obj.Equals(o));
+			return originalObjectIndex;
+        }
 	}
 }
