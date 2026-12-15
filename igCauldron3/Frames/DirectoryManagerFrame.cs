@@ -173,13 +173,17 @@ namespace igCauldron3
 
 			igMetaObject meta = obj.GetMeta();
 			if(ImGui.TreeNode(id, meta._name))
-			{	
-                ImGui.SameLine();
-                ImGui.Text(GetOriginalObjectIndex(obj).ToString());
+			{
+				var index = GetOriginalObjectIndex(obj);
 
                 ImGui.SameLine();
-				ImGui.Text(GetObjectName(obj));
+                ImGui.Text(index.ToString());
 
+				if(index != -1)
+				{ 
+					ImGui.SameLine();
+					ImGui.Text(GetObjectName(obj));
+                }
                 int overrideIndex = _overrides.FindIndex(x => meta._vTablePointer!.IsAssignableTo(x._t));
 				if(overrideIndex < 0)
 				{
@@ -229,8 +233,10 @@ namespace igCauldron3
             igName[] names = igNames.GetData().GetData().Cast<igName>().ToArray();
 			int index = GetOriginalObjectIndex(obj);
 			if(index == -1) return null;
-
-            return ((igName)names.GetValue(index))._string;
+			var value = names.GetValue(index);
+			if(value == null) return null;
+			var igName = (igName)value;
+            return igName._string;
         }
 		private int GetOriginalObjectIndex(igObject obj)
 		{
@@ -241,13 +247,9 @@ namespace igCauldron3
 
 		private void CopyObject(igObject obj, string nameToGive)
 		{
-            igName name = new igName();
-            name._string = nameToGive;
-			if(_dirs[_dirIndex]._nameList != null) _dirs[_dirIndex]._nameList.Append(name);
-			_dirs[_dirIndex]._objectList.Append(obj.copy());
-			
-
-
+            igName name = new igName(nameToGive);
+            igObjectDirectory capturedDir = _dirs[_dirIndex];
+			capturedDir.AddObject(obj.copy(), default(igName), name);
         }
     }
 }

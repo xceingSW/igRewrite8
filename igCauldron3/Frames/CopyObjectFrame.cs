@@ -7,12 +7,12 @@ namespace igCauldron3
         private string _name = "";
         private Action<string>? _callback;
 
-        public CopyObjectFrame(Window wnd, Action<string> callback, string defaultName) : base(wnd)
+        public CopyObjectFrame(Window wnd, Action<string> callback, string? defaultName) : base(wnd)
         {
             if (wnd == null) throw new ArgumentNullException(nameof(wnd));
             if (callback == null) throw new ArgumentNullException(nameof(callback));
-            if(defaultName == null) throw new ArgumentNullException(nameof(defaultName));
             _callback = callback;
+            if (defaultName == null) defaultName = _name;
             _name = defaultName + "_copy";
         }
 
