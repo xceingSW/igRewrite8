@@ -13,8 +13,13 @@ namespace igLibrary.Core
 {
 	public class igObject : __internalObjectBase
 	{
+		public virtual igObject copy()
+		{
+			return (igObject)MemberwiseClone();
+		}
 		public virtual void ReadIGZFields(igIGZLoader loader)
 		{
+			
 			uint objectOffset = loader._stream.Tell();
 
 			igMetaObject meta = GetMeta();

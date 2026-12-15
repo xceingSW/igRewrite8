@@ -244,7 +244,9 @@ namespace igCauldron3
             igName name = new igName();
             name._string = nameToGive;
 			if(_dirs[_dirIndex]._nameList != null) _dirs[_dirIndex]._nameList.Append(name);
-            _dirs[_dirIndex]._objectList.Append(obj);
+			_dirs[_dirIndex]._objectList.Append(obj.copy());
+			
+
 
         }
     }
